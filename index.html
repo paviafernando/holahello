@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#4b2ccf">
+<meta name="description" content="Hola Hello: aprendé inglés y español jugando. Juego familiar bilingüe con voz, micrófono, figuritas y modo princesa.">
+<title>Hola Hello</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/img/parrot.webp">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="bg"><i></i><i></i><i></i></div>
+
+<div id="top">
+  <button class="ib" id="homeBtn" aria-label="Inicio">🏠</button>
+  <span class="sp"></span>
+  <div id="langSeg">
+    <button data-lang="es">🇦🇷 ES</button>
+    <button data-lang="en">🇬🇧 EN</button>
+    <button data-lang="both">🔁</button>
+  </div>
+  <button class="ib hideS" id="princessBtn" aria-label="Modo princesa">👑</button>
+  <button class="ib hideS" id="soundBtn" aria-label="Sonido">🔊</button>
+  <button class="ib" id="fsBtn" aria-label="Pantalla completa">⛶</button>
+</div>
+
+<section id="start" class="screen center hidden"></section>
+<section id="map" class="screen hidden"></section>
+<section id="lesson" class="screen hidden">
+  <div id="lessonBar"><div class="bar"><i id="barFill"></i></div><span id="comboBadge"></span></div>
+  <div class="ex" id="ex"></div>
+</section>
+<section id="results" class="screen center hidden"></section>
+<section id="album" class="screen hidden"></section>
+<section id="settings" class="screen hidden"></section>
+<section id="pad" class="screen hidden"></section>
+
+<div id="foot" class="hidden"></div>
+<div id="ov" class="hidden"></div>
+<div id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script src="/js/vendor/peerjs.min.js"></script>
+<script src="/js/vendor/qrcode.js"></script>
+<script src="/js/data.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

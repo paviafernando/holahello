@@ -1,0 +1,16 @@
+{
+  "id": "holahello",
+  "name": { "es": "Hola Hello", "en": "Hola Hello" },
+  "emoji": "🦜",
+  "color": "#6a3cff",
+  "group": "Palabras",
+  "order": 12,
+  "desc": { "es": "Aprendé inglés (o español) jugando: escuchá, decilo con el micrófono y llená el álbum.", "en": "Learn English (or Spanish) by playing: listen, say it out loud and fill your album." },
+  "tags": { "es": ["🗣️ 138 palabras", "🎤 Pronunciación", "👑 Modo princesa"], "en": ["🗣️ 138 words", "🎤 Pronunciation", "👑 Princess mode"] },
+  "url": "https://holahello.vercel.app",
+  "players": { "min": 1, "max": 6 },
+  "tv": "/?hub={code}",
+  "pad": "/?c={code}&hub={code}",
+  "solo": "/",
+  "offline": "/"
+}

@@ -1,0 +1,21 @@
+# Hola Hello 🦜
+
+Juego familiar para aprender **inglés** (o **español**) jugando. Es parte del proyecto Juegos (índice: https://pf-juegos.vercel.app).
+
+- **Camino de 15 unidades** (Hola, Animales, Colores, Números, Comida, Familia, Cuerpo, Ropa, Casa, Juguetes, Naturaleza, Acciones, Emociones, Reino mágico 👑 y Transportes), con 138 palabras y 45 frases. Cada unidad tiene lecciones, 🎤 Hablá, 📖 Frases y 👑 Desafío.
+- **Ejercicios:** palabra nueva (dibujo + voz en los dos idiomas + "suena como" + tip de pronunciación), escuchar y tocar el dibujo, leer, cómo se dice, traducir, armar la palabra con letras, unir parejas, armar la frase, y **decirlo en voz alta con el micrófono**, que lo evalúa con estrellas y muestra lo que escuchó. Si el navegador no reconoce la voz, graba y te deja comparar tu voz con la del modelo.
+- **Repetición espaciada:** las palabras flojas vuelven en el 🔁 Repaso; si te equivocás, el ejercicio se repite al final de la lección.
+- **Ganas de seguir:** XP, monedas, racha de días 🔥, meta del día con cofre, combos, estrellas, álbum de figuritas (las doradas se ganan con práctica o en sobres sorpresa) y 13 logros.
+- **3 niveles por jugador:** 🐣 Peque (5 años: dibujos y voz), ⭐ Grande (7 años: lectura y deletreo) y 🚀 Experto (adultos).
+- **Bilingüe:** botón 🇦🇷 ES · 🇬🇧 EN · 🔁 Los dos, siempre a mano y también en medio de una lección. En Ajustes se elige qué se aprende (inglés o español) y las voces.
+- **¿Quién juega?** con jugadores y animalitos; si juegan varios, van por turnos y al final hay podio.
+- **Tele:** números del control en todos los botones (0 = acción principal, volver = atrás; teclas de color: rojo ES, verde EN, amarillo Los dos). Con el celu como mando (QR): copia los botones y usa el micrófono del celu.
+- Modo princesa 👑, modo noche, sonidos y música apagables, pantalla completa, funciona sin internet.
+
+Sitio estático, sin build (Vercel → Framework Preset: Other).
+
+## Créditos
+- Dibujos 3D: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft (MIT). `tools/fetch-img.js` los baja.
+- Sonidos: SFX Kit de Wyzowl vía `@fastmotion/sfx` (CC0). Música del menú: la original del Piano mágico.
+- Tipografías: Fredoka (OFL) y Luckiest Guy (Apache 2.0).
+- Voz y reconocimiento del habla: los del navegador (elige automáticamente las voces más naturales).
