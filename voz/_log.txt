@@ -1,1 +1,85 @@
-FALTA el secret ELEVENLABS_API_KEY en este repo (Settings > Secrets and variables > Actions)
+en female voz: Jessica - Playful, Bright, Warm cgSgspJ2msm6clMCkdW9
+en f OK w-hello hello
+en f OK x-hello Hello! How are you?
+en f OK w-bye bye
+en f OK x-bye Bye! See you tomorrow!
+en f OK w-please please
+en f OK x-please Can I have a cookie, please?
+en f OK w-thanks thank you
+en f OK x-thanks Thank you for my present!
+en f OK w-yes yes
+en f OK x-yes Yes, I want to play!
+en f OK w-no no
+en f OK x-no No, thank you.
+en f OK w-morning good morning
+en f OK x-morning Good morning, Mom!
+en f OK w-night good night
+en f OK x-night Good night, sleep well!
+en f OK p-hello-0 Hello, nice to meet you!
+en f OK p-hello-1 Thank you very much.
+en f OK p-hello-2 Good night, Mom.
+en f OK w-dog dog
+en f OK x-dog My dog likes to run.
+en male voz: Liam - Energetic, Social Media Creator TX3LPaxmHKxFdv7VOQHJ
+en m OK w-hello hello
+en m OK x-hello Hello! How are you?
+en m OK w-bye bye
+en m OK x-bye Bye! See you tomorrow!
+en m OK w-please please
+en m OK x-please Can I have a cookie, please?
+en m OK w-thanks thank you
+en m OK x-thanks Thank you for my present!
+en m OK w-yes yes
+en m OK x-yes Yes, I want to play!
+en m OK w-no no
+en m OK x-no No, thank you.
+en m OK w-morning good morning
+en m OK x-morning Good morning, Mom!
+en m OK w-night good night
+en m OK x-night Good night, sleep well!
+en m OK p-hello-0 Hello, nice to meet you!
+en m OK p-hello-1 Thank you very much.
+en m OK p-hello-2 Good night, Mom.
+en m OK w-dog dog
+en m OK x-dog My dog likes to run.
+es female voz: Jessica - Playful, Bright, Warm cgSgspJ2msm6clMCkdW9
+es f OK w-hello hola
+es f OK x-hello ¡Hola! ¿Cómo estás?
+es f OK w-bye chau
+es f OK x-bye ¡Chau! ¡Hasta mañana!
+es f OK w-please por favor
+es f OK x-please ¿Me das una galletita, por favor?
+es f OK w-thanks gracias
+es f OK x-thanks ¡Gracias por mi regalo!
+es f OK w-yes sí
+es f OK x-yes ¡Sí, quiero jugar!
+es f OK w-no no
+es f OK x-no No, gracias.
+es f OK w-morning buen día
+es f OK x-morning ¡Buen día, mamá!
+es f OK w-night buenas noches
+es f OK x-night ¡Buenas noches, que duermas bien!
+es f OK p-hello-0 ¡Hola, mucho gusto!
+es f OK p-hello-1 Muchas gracias.
+es f OK p-hello-2 Buenas noches, mamá.
+es male voz: Liam - Energetic, Social Media Creator TX3LPaxmHKxFdv7VOQHJ
+es m OK w-hello hola
+es m OK x-hello ¡Hola! ¿Cómo estás?
+es m OK w-bye chau
+es m OK x-bye ¡Chau! ¡Hasta mañana!
+es m OK w-please por favor
+es m OK x-please ¿Me das una galletita, por favor?
+es m OK w-thanks gracias
+es m OK x-thanks ¡Gracias por mi regalo!
+es m OK w-yes sí
+es m OK x-yes ¡Sí, quiero jugar!
+es m OK w-no no
+es m OK x-no No, gracias.
+es m OK w-morning buen día
+es m OK x-morning ¡Buen día, mamá!
+es m OK w-night buenas noches
+es m OK x-night ¡Buenas noches, que duermas bien!
+es m OK p-hello-0 ¡Hola, mucho gusto!
+es m OK p-hello-1 Muchas gracias.
+es m OK p-hello-2 Buenas noches, mamá.
+listo, caracteres usados en esta corrida: 1160
