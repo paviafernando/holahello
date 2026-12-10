@@ -28,3 +28,12 @@ Todas las palabras de cada unidad como botones grandes: al tocar uno suena en in
 - Necesita el secret **`ELEVENLABS_API_KEY`** en este repo (Settings → Secrets and variables → Actions).
 - Opcional: variables `VOICE_EN_F`, `VOICE_EN_M`, `VOICE_ES_F`, `VOICE_ES_M` (voice_id) para elegir las voces a mano; si no, elige solas voces alegres y cálidas.
 - Solo graba lo nuevo o cambiado. Cada voz son ~10.000 caracteres (~20.000 en total la primera vez).
+
+## Gramática 🎓
+18 temas del inglés (`js/grammar.js`): pronombres, to be, a/an/the, plurales, presente simple, presente continuo, pasado regular e irregular, futuro (will / going to), can, preguntas, negativos, adjetivos, comparativos, preposiciones, posesivos, there is/are y this/that. Cada uno tiene explicación en castellano (y en inglés), tabla, ejemplos que se escuchan en los dos idiomas (normal y lento), "traducir", 🎤 para practicar la pronunciación y una práctica con estrellas y monedas.
+
+## Mini-juegos 🕹️
+- **Opuestos ↔️**: dibujito + palabra, encontrar el contrario (grande/chico, caliente/frío…), con su frase de ejemplo y "Ver todos".
+- **Memoria 🧠**: unir dibujo con palabra; por turnos si juegan varios.
+- **Burbujas 🫧**: escuchá la palabra y reventá la burbuja correcta antes de que se acabe el tiempo.
+Récords por jugador; en la tele, cada opción tiene su número del control.

@@ -348,3 +348,63 @@ body.pad #bg i:nth-child(3) { display: none; }
 .pad.ph { min-height: 80px; justify-content: center; padding: 14px; text-align: center; }
 .bH3 { margin: 6px 0 0; font-size: clamp(20px, 3.4vmin, 28px); }
 @media (max-width: 700px) { .bCard { max-height: 46vh; padding: 10px; gap: 6px; } .bCard .pic { width: 80px; height: 80px; } .bCard .wordBig { font-size: 42px; } .bCard .sbtn { width: 60px; height: 60px; border-radius: 18px; } .bCard .sbtn.oth { width: auto; } .pads { grid-template-columns: repeat(3, 1fr); gap: 8px; } .pad { border-radius: 20px; } .pads.wide { grid-template-columns: 1fr; } }
+
+/* Gramática */
+#grammar, #games { gap: 12px; }
+.gList { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; width: min(1100px, 96vw); }
+.gItem { position: relative; display: flex; align-items: center; gap: 12px; background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 10px 14px; text-align: left; font-size: 18px; }
+.gItem img { width: 56px; height: 56px; flex: none; }
+.gItem small { display: block; font-size: 14px; margin-top: 2px; }
+.gItem .tb { font-size: .78em; opacity: .75; display: block; font-weight: 500; }
+.gHead { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.gBox { width: min(900px, 96vw); background: rgba(255,255,255,.95); color: var(--tileInk); border-radius: 26px; padding: 16px 20px; font-size: clamp(17px, 2.8vmin, 22px); font-weight: 500; line-height: 1.45; }
+.gBox p { margin: 8px 0; }
+.gBox .tbp { color: #6a6290; font-size: .88em; }
+.gBoxH { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gBoxH .btn { background: #efeaff; color: var(--tileInk); border-color: #d9d0ff; }
+.gTable { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; width: min(900px, 96vw); }
+.gRow { position: relative; display: flex; align-items: center; gap: 10px; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; text-align: left; }
+.gRow b { color: var(--accent); font-size: 20px; }
+.gRow span { flex: 1; color: var(--soft); font-size: 16px; }
+.gRow i { font-style: normal; }
+.gEx { display: flex; flex-direction: column; gap: 10px; width: min(900px, 96vw); }
+.gExC { background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%; }
+.gEn { font-size: clamp(22px, 4vmin, 34px); font-weight: 700; text-align: center; }
+.gEs { font-size: clamp(17px, 3vmin, 24px); color: var(--soft); text-align: center; }
+.gRes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.blank { color: var(--accent); border-bottom: 4px solid var(--accent); padding: 0 .2em; }
+/* Mini-juegos */
+.gmList { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; width: min(1000px, 96vw); }
+.gmCard { position: relative; background: var(--uc); border-radius: 30px; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 8px 0 rgba(0,0,0,.28), inset 0 5px 0 rgba(255,255,255,.25); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.gmCard img { width: clamp(90px, 16vmin, 140px); height: clamp(90px, 16vmin, 140px); animation: bob 3s ease-in-out infinite; }
+.gmCard b { font-family: var(--title); font-size: clamp(26px, 4.6vmin, 40px); font-weight: 400; letter-spacing: 1px; }
+.gmCard small { font-size: 16px; opacity: .95; text-align: center; }
+.gmCard .mini { font-size: 14px; background: rgba(0,0,0,.2); border-radius: 12px; padding: 2px 10px; }
+.oppStage { display: flex; align-items: center; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.oppCard { position: relative; width: clamp(140px, 24vmin, 220px); min-height: clamp(160px, 28vmin, 250px); background: #fff; color: var(--tileInk); border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 8px 0 rgba(0,0,0,.25); font-size: clamp(22px, 4vmin, 34px); }
+.oppCard img { width: 60%; height: auto; }
+.oppCard small { font-size: .6em; color: #8a7fb0; }
+.oppCard.on { animation: pop .45s cubic-bezier(.3,1.6,.5,1); background: #c9f7dc; }
+.oppCard.q2 { background: rgba(255,255,255,.15); color: #fff; font-family: var(--title); font-size: 90px; box-shadow: none; border: 4px dashed var(--line); }
+.oppVs { font-size: 34px; }
+.oppVs.big2 { font-size: clamp(40px, 7vmin, 64px); animation: wob 1.2s ease-in-out infinite; }
+.oppList { display: flex; flex-direction: column; gap: 12px; width: min(800px, 96vw); }
+.oppRow { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.oppRow .pad { width: 150px; }
+.stat.turnOn { background: var(--accent); color: var(--accentInk); }
+.memGrid { display: grid; gap: 10px; grid-template-columns: repeat(4, 1fr); width: min(760px, 96vw); }
+.memGrid.n8 { grid-template-columns: repeat(4, 1fr); }
+.mem { position: relative; aspect-ratio: 1; border-radius: 20px; background: linear-gradient(140deg, var(--accent2), #6a3cff); box-shadow: 0 6px 0 rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; transition: transform .25s; color: var(--tileInk); font-size: clamp(16px, 3.4vmin, 28px); }
+.mem .back { font-family: var(--title); font-size: clamp(34px, 7vmin, 60px); color: #fff; }
+.mem.up { background: #fff; transform: rotateY(360deg); }
+.mem.got { background: #c9f7dc; opacity: .85; }
+.mem img { width: 70%; height: 70%; }
+#bubField { position: relative; width: 100%; flex: 1; min-height: 60vh; overflow: hidden; }
+.bub { position: absolute; bottom: -140px; width: clamp(90px, 15vmin, 130px); height: clamp(90px, 15vmin, 130px); border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(255,255,255,.2) 25%, var(--c) 70%); box-shadow: inset 0 0 20px rgba(255,255,255,.6), 0 8px 20px rgba(0,0,0,.25);
+  display: flex; align-items: center; justify-content: center; animation-name: rise; animation-timing-function: linear; animation-fill-mode: forwards; }
+.bub img { width: 62%; height: 62%; }
+.bub.pop { animation: popb .25s forwards !important; }
+@keyframes rise { 0% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-45vh) translateX(20px); } 100% { transform: translateY(-95vh) translateX(-10px); } }
+@keyframes popb { to { transform: scale(1.6); opacity: 0; } }
+@media (max-width: 700px) { .memGrid { gap: 6px; } .oppRow .pad { width: 110px; } .gList { grid-template-columns: 1fr; } }

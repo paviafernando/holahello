@@ -45,7 +45,7 @@ def pick_voice(lang, gender, avoid):
 
 def settings(kind, model):
     if model != 'eleven_v3':
-        return {'stability': 0.35, 'similarity_boost': 0.8, 'style': 0.6 if kind in ('cheer', 'phrase', 'ui') else 0.35, 'use_speaker_boost': True}
+        return {'stability': 0.35, 'similarity_boost': 0.8, 'style': 0.6 if kind in ('cheer', 'phrase', 'ui', 'explain') else 0.35, 'use_speaker_boost': True}
     # v3 solo acepta 0 (creativa), 0.5 (natural) o 1 (estable)
     return {'stability': {'letter': 1.0, 'word': 0.5}.get(kind, 0.0), 'similarity_boost': 0.8, 'use_speaker_boost': True}
 
@@ -53,6 +53,7 @@ def styled(text, kind, lang):
     # etiquetas de emoción de v3: con ganas, como una maestra divertida
     if kind == 'cheer': return '[excited] ' + text
     if kind in ('phrase', 'ui'): return '[cheerfully] ' + text
+    if kind == 'explain': return '[warmly] ' + text
     if kind == 'word': return text if re.search(r'[.!?]$', text) else text + '!'
     return text
 
@@ -78,6 +79,7 @@ for lang in ['en', 'es']:
         for ln in [x for x in lines if x['lang'] == lang]:
             k, text, kind = ln['k'], ln['text'], ln['kind']
             mp[text.strip().lower()] = k
+            if kind == 'explain' and g == 'm': continue  # las explicaciones largas, solo con una voz
             h = hashlib.md5((voice + MODEL + kind + text).encode()).hexdigest()
             dst = '%s/%s.mp3' % (out, k)
             if hashes.get(k) == h and os.path.exists(dst): have.append(k); continue

@@ -262,6 +262,7 @@ function recordClip(ms) {
 /* ================= PANTALLAS / NAVEGACIÓN ================= */
 var cur = 'start';
 function show(id) {
+  if (id !== 'games') stopGame();
   $$('.screen').forEach(function (s) { s.classList.toggle('hidden', s.id !== id); });
   cur = id;
   $('#foot').classList.add('hidden');
@@ -280,6 +281,8 @@ function rerender() {
   else if (cur === 'album') renderAlbum();
   else if (cur === 'settings') renderSettings();
   else if (cur === 'board') renderBoard(true);
+  else if (cur === 'grammar') renderGrammar();
+  else if (cur === 'games' && !(MG && MG.g === 'bub' && !MG.over)) renderGames();
   if (!$('#ov').classList.contains('hidden') && ovRender) ovRender();
   numberize(); broadcast();
 }
@@ -301,7 +304,9 @@ function setLang(l, silent) {
 function goHome() {
   if (cur === 'lesson') return askQuit();
   if (cur === 'start') { if (HUB) goHub(); return; }
-  if (cur === 'album' || cur === 'settings' || cur === 'results' || cur === 'board') return roster().length ? openMap() : (renderStart(), show('start'));
+  if (cur === 'grammar' && gTopic != null) { gTopic = null; gQuiz = null; renderGrammar(); numberize(); return; }
+  if (cur === 'games' && MG) { stopGame(); MG = null; renderGames(); numberize(); return; }
+  if (cur === 'album' || cur === 'settings' || cur === 'results' || cur === 'board' || cur === 'grammar' || cur === 'games') return roster().length ? openMap() : (renderStart(), show('start'));
   renderStart(); show('start');
 }
 
@@ -395,6 +400,8 @@ function renderStart() {
     '<button class="big" data-k="0" data-act="play" style="margin-top:12px">' + tt('play') + '</button>' +
     '<div class="row" style="margin-top:8px">' +
     '<button class="btn nk" data-act="board">🎛️ ' + tt('board') + '</button>' +
+    '<button class="btn nk" data-act="grammar">' + img('Graduation cap') + tt('grammar') + '</button>' +
+    '<button class="btn nk" data-act="games">' + img('Joystick') + tt('games') + '</button>' +
     '<button class="btn nk" data-act="album">' + img('Open book') + tt('album') + '</button>' +
     '<button class="btn nk" data-act="settings">⚙️ ' + tt('settings') + '</button>' +
     (HUB ? '<button class="btn nk" data-act="hub">🏠 ' + tt('allGames') + '</button>' : '') +
@@ -528,6 +535,8 @@ function renderMap() {
     '</div><div class="mapBtns">' +
     '<button class="btn nk" data-act="review">' + img('Light bulb') + tt('review') + '</button>' +
     '<button class="btn nk" data-act="board">🎛️ ' + tt('board') + '</button>' +
+    '<button class="btn nk" data-act="grammar">' + img('Graduation cap') + tt('grammar') + '</button>' +
+    '<button class="btn nk" data-act="games">' + img('Joystick') + tt('games') + '</button>' +
     '<button class="btn nk" data-act="album">' + img('Open book') + tt('album') + ' (' + learned + ')</button>' +
     '<button class="btn nk" data-act="settings">⚙️ ' + tt('settings') + '</button></div>';
   $('#map').innerHTML = h;
@@ -1202,6 +1211,208 @@ function renderBoard(keepScroll) {
   if (keepScroll) sc.scrollTop = y;
 }
 
+
+/* ================= GRAMÁTICA ================= */
+var GR = (window.HH_G || {}).GRAMMAR || [], OPP = (window.HH_G || {}).OPP || [];
+var gTopic = null, gQuiz = null, gShow = {};
+function openGrammar() { gTopic = null; gQuiz = null; renderGrammar(); show('grammar'); play('whoosh', .4); }
+function both(o) { if (S.ui === 'both') return esc(o.es) + '<span class="tb">' + esc(o.en) + '</span>'; return esc(o[uiMain()]); }
+function renderGrammar() {
+  var p = lead(), best = (p && p.gram) || {}, h;
+  if (!gTopic) {
+    h = '<h1 class="title" style="font-size:clamp(28px,5.6vmin,50px)">' + img('Graduation cap', '').replace('<img', '<img style="width:1em;height:1em;vertical-align:-6px"') + ' ' + tt('grammar') + '</h1><p class="sub">' + tt('gramHi') + '</p>' +
+      '<div class="gList">' + GR.map(function (t, i) { var b = best[t.id] || 0; return '<button class="gItem nk" data-act="gOpen" data-i="' + i + '">' + img(t.icon) + '<span><b>' + (i + 1) + '. ' + both(t) + '</b><small>' + '⭐'.repeat(b) + '<span style="opacity:.3">' + '⭐'.repeat(3 - b) + '</span></small></span></button>'; }).join('') + '</div>' +
+      '<button class="big" data-k="0" data-act="toMapOrStart" style="margin:16px 0">' + tt('back') + '</button>';
+    $('#grammar').innerHTML = h; return;
+  }
+  var t = GR[gTopic], xl = S.ui === 'en' ? t.x.en : t.x.es;
+  if (gQuiz) return renderGQuiz(t);
+  h = '<div class="gHead">' + img(t.icon, 'pic sm') + '<h1 class="title" style="font-size:clamp(26px,5vmin,46px)">' + both(t) + '</h1></div>' +
+    '<div class="gBox"><div class="gBoxH"><b>📘 ' + tt('howWorks') + '</b><button class="btn nk" data-act="gExpl">🔊 ' + tt('listenExpl') + '</button></div>' +
+    xl.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + (S.ui === 'both' ? t.x.en.map(function (x) { return '<p class="tbp">' + esc(x) + '</p>'; }).join('') : '') + '</div>' +
+    '<div class="gTable">' + t.t.map(function (r, i) { return '<button class="gRow nk" data-act="gSayT" data-i="' + i + '"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span><i>🔊</i></button>'; }).join('') + '</div>' +
+    '<h3 class="bH3">💬 ' + tt('examples') + '</h3><div class="gEx">' + t.ex.map(function (e, i) {
+      var shown = gShow[t.id + i];
+      return '<div class="gExC"><div class="gEn">' + esc(e[0]) + '</div>' + (shown ? '<div class="gEs">🇦🇷 ' + esc(e[1]) + '</div>' : '') +
+        '<div class="row"><button class="sbtn nk" data-act="gSay" data-i="' + i + '" data-l="en" style="width:58px;height:58px;border-radius:18px">' + img('Speaker high volume') + '</button>' +
+        '<button class="sbtn slow nk" data-act="gSay" data-i="' + i + '" data-l="en" data-slow="1" style="width:50px;height:50px">' + img('Turtle') + '</button>' +
+        '<button class="btn nk" data-act="gTr" data-i="' + i + '">' + (shown ? '🔊 🇦🇷' : '👁️ ' + tt('translate')) + '</button>' +
+        (hasSR ? '<button class="btn nk" data-act="gMic" data-i="' + i + '">🎤 ' + tt('sayIt') + '</button>' : '') + '</div><div class="gRes" id="gRes' + i + '"></div></div>';
+    }).join('') + '</div>' +
+    '<div class="row" style="margin:14px 0"><button class="big" data-k="0" data-act="gPractice">✏️ ' + tt('practice') + '</button><button class="btn nk" data-act="gBack">' + tt('back') + '</button></div>';
+  $('#grammar').innerHTML = h;
+}
+function renderGQuiz(t) {
+  var Q = gQuiz, q = t.q[Q.i];
+  if (!q) {
+    var stars = Q.bad === 0 ? 3 : Q.bad <= 1 ? 2 : 1, p = lead();
+    if (!Q.saved && p) { Q.saved = 1; p.gram = p.gram || {}; p.gram[t.id] = Math.max(p.gram[t.id] || 0, stars); p.coins = (p.coins || 0) + 5 + stars * 3; p.xp = (p.xp || 0) + 15; touchDay(p); p.dayXp = (p.dayXp || 0) + 15; save(); play('applause', .5); confetti(100); }
+    $('#grammar').innerHTML = img('Graduation cap', 'pic') + '<h1 class="title">' + both(t) + '</h1><div class="stars">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < stars ? '' : 'off') + '">⭐</i>'; }).join('') + '</div>' +
+      '<div class="resRow"><div class="resBox"><b>+' + (5 + stars * 3) + '</b>🪙</div></div><div class="row"><button class="big" data-k="0" data-act="gNextTopic">' + tt('continue') + ' ▶</button><button class="btn nk" data-act="gBack">' + tt('back') + '</button></div>';
+    return;
+  }
+  var h = '<div class="bar" style="width:min(600px,90vw);flex:none"><i style="width:' + (Q.i / t.q.length * 100) + '%"></i></div>' +
+    '<div class="q">✏️ ' + both(t) + '</div><div class="phraseBig">' + esc(q.q).replace('___', '<span class="blank">' + (Q.done ? esc(q.o[q.a]) : '___') + '</span>') + '</div>' +
+    '<div class="opts txt n' + q.o.length + '">' + q.o.map(function (o, i) { var c = Q.done ? (i === q.a ? ' good' : i === Q.pick ? ' wrong' : ' dim') : ''; return '<button class="opt' + c + '" data-k="' + (i + 1) + '" data-act="gAns" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+  if (Q.done) h += '<div class="row"><button class="sbtn nk" data-act="gSayQ" style="width:64px;height:64px;border-radius:20px">' + img('Speaker high volume') + '</button><button class="big ' + (Q.ok ? 'ok' : 'bad') + '" data-k="0" data-act="gQNext">' + tt('continue') + '</button></div>';
+  $('#grammar').innerHTML = h;
+}
+function gAnswer(i) {
+  var t = GR[gTopic], Q = gQuiz, q = t.q[Q.i]; if (Q.done) return;
+  Q.done = true; Q.pick = i; Q.ok = i === q.a;
+  if (Q.ok) { play('coin', .5); confetti(25); } else { play('fail', .35); Q.bad++; }
+  renderGrammar(); numberize(); broadcast();
+  speak([{ k: 'gq-' + t.id + '-' + Q.i, t: q.s, l: 'en' }]);
+}
+
+/* ================= MINI-JUEGOS ================= */
+var MG = null, bubT = null;
+function openGames() { stopGame(); MG = null; renderGames(); show('games'); play('whoosh', .4); }
+function stopGame() { clearInterval(bubT); bubT = null; if (MG && MG.timer) clearInterval(MG.timer); }
+function gameBest(k) { var p = lead(); return p && p.best ? (p.best[k] || 0) : 0; }
+function setBest(k, v) { var p = lead(); if (!p) return false; p.best = p.best || {}; var nb = v > (p.best[k] || 0); if (nb) p.best[k] = v; save(); return nb; }
+function payCoins(n) { var p = lead(); if (p) { p.coins = (p.coins || 0) + n; p.xp = (p.xp || 0) + n; touchDay(p); p.dayXp = (p.dayXp || 0) + n; save(); } }
+function renderGames() {
+  var h;
+  if (!MG) {
+    h = '<h1 class="title" style="font-size:clamp(28px,5.6vmin,50px)">' + img('Joystick', '').replace('<img', '<img style="width:1em;height:1em;vertical-align:-6px"') + ' ' + tt('games') + '</h1>' +
+      '<div class="gmList">' +
+      [['opp', 'Left-right arrow', 'gOpp', 'gOppD', '#ff7f50'], ['mem', 'Brain', 'gMem', 'gMemD', '#b06ae0'], ['bub', 'Bubbles', 'gBub', 'gBubD', '#00a8ff']].map(function (g, i) {
+        return '<button class="gmCard nk" style="--uc:' + g[4] + '" data-act="mgStart" data-g="' + g[0] + '">' + img(g[1]) + '<b>' + tt(g[2]) + '</b><small>' + tt(g[3]) + '</small><span class="mini">🏆 ' + tt('record') + ': ' + gameBest(g[0]) + '</span></button>';
+      }).join('') + '</div><button class="big" data-k="0" data-act="toMapOrStart" style="margin:16px 0">' + tt('back') + '</button>';
+    $('#games').innerHTML = h; return;
+  }
+  if (MG.g === 'opp') return renderOpp();
+  if (MG.g === 'mem') return renderMem();
+  if (MG.g === 'bub') return renderBub();
+}
+function mgStart(g) {
+  stopGame();
+  if (g === 'opp') { var rounds = []; shuffle(OPP.map(function (o, i) { return i; })).forEach(function (i) { rounds.push({ i: i, side: rnd(2) }); }); MG = { g: g, rounds: rounds, r: 0, score: 0, done: false, list: false }; play('start', .5); renderGames(); oppAsk(); }
+  if (g === 'mem') {
+    var p = lead(), known = p ? Object.keys(p.words).filter(function (id) { return WORDS[id]; }) : [];
+    var pool = known.length >= 6 ? shuffle(known) : shuffle(UNITS[0].words.concat(UNITS[1].words, UNITS[2].words).map(function (w) { return w.id; }));
+    var n = lvl() === 0 ? 4 : 6, ids = pool.slice(0, n), cards = [];
+    ids.forEach(function (id) { cards.push({ id: id, kind: 'img' }, { id: id, kind: 'txt' }); });
+    var pl = S.roster.slice(); if (!pl.length) pl = [null];
+    MG = { g: g, cards: shuffle(cards), open: [], got: {}, turn: 0, players: pl, pts: {}, tries: 0, lock: false };
+    pl.forEach(function (id) { MG.pts[id] = 0; });
+    play('start', .5); renderGames(); speak([{ t: tx('memHi'), l: uiMain() }]);
+  }
+  if (g === 'bub') { MG = { g: g, score: 0, left: 60, bubbles: [], target: null, seq: 0, over: false, miss: 0 }; play('start', .5); renderGames(); bubNextTarget(); bubT = setInterval(bubTick, 900); MG.timer = setInterval(function () { if (!MG || MG.g !== 'bub' || MG.over) return; MG.left--; var e = $('#bubTime'); if (e) e.textContent = MG.left; if (MG.left <= 0) bubEnd(); }, 1000); }
+  numberize(); broadcast();
+}
+/* --- Opuestos --- */
+function oppPair(r) { var o = OPP[r.i]; return { a: o[r.side], b: o[1 - r.side], s: o[2], i: r.i }; }
+function oppAsk() { var r = MG.rounds[MG.r]; if (!r) return; var pr = oppPair(r); speak([{ k: 'o-' + pr.a[0], t: TL() === 'en' ? pr.a[0] : pr.a[1], l: TL() }, { pause: 250 }, { t: tx('oppQ'), l: uiMain() }]); }
+function renderOpp() {
+  var h, L2 = TL();
+  if (MG.list) {
+    h = '<h1 class="title">↔️ ' + tt('gOpp') + '</h1><div class="oppList">' + OPP.map(function (o, i) {
+      return '<div class="oppRow">' + [o[0], o[1]].map(function (w) { return '<button class="pad nk" style="--uc:#ff7f50" data-act="oppSay" data-w="' + esc(w[0]) + '">' + img(w[2]) + '<b>' + esc(L2 === 'en' ? w[0] : w[1]) + '</b><small>' + esc(L2 === 'en' ? w[1] : w[0]) + '</small></button>'; }).join('<span class="oppVs">↔️</span>') +
+        '<button class="btn nk" data-act="oppSent" data-i="' + i + '">💬 🔊</button></div>';
+    }).join('') + '</div><button class="big" data-k="0" data-act="oppList">' + tt('back') + '</button>';
+    $('#games').innerHTML = h; return;
+  }
+  var r = MG.rounds[MG.r];
+  if (!r) {
+    var nb = setBest('opp', MG.score); payCoins(MG.score);
+    h = img('Trophy', 'pic') + '<h1 class="title">' + tt('gOpp') + '</h1><div class="resRow"><div class="resBox"><b>' + MG.score + '/' + MG.rounds.length + '</b>' + tt('score') + '</div><div class="resBox"><b>+' + MG.score + '</b>🪙</div>' + (nb ? '<div class="resBox"><b>🏆</b>' + tt('record') + '!</div>' : '') + '</div>' +
+      '<div class="row"><button class="big" data-k="0" data-act="mgStart" data-g="opp">' + tt('again2') + '</button><button class="btn nk" data-act="mgMenu">' + tt('back') + '</button></div>';
+    $('#games').innerHTML = h; play('applause', .5); confetti(120); return;
+  }
+  var pr = oppPair(r);
+  if (!MG.opts || MG.optR !== MG.r) {
+    var others = shuffle(OPP.map(function (o, i) { return i; }).filter(function (i) { return i !== r.i; })).slice(0, lvl() === 0 ? 1 : 2).map(function (i) { return OPP[i][rnd(2)]; });
+    MG.opts = shuffle([pr.b].concat(others)); MG.optR = MG.r; MG.pick = null;
+  }
+  var wl = function (w) { return L2 === 'en' ? w[0] : w[1]; }, wo = function (w) { return L2 === 'en' ? w[1] : w[0]; };
+  h = '<div class="hud"><span class="stat">↔️ ' + (MG.r + 1) + '/' + MG.rounds.length + '</span><span class="stat">⭐ ' + MG.score + '</span><button class="btn nk" data-act="oppList">📖 ' + tt('seeAll') + '</button></div>' +
+    '<div class="oppStage"><button class="oppCard nk" data-act="oppSay" data-w="' + esc(pr.a[0]) + '">' + img(pr.a[2]) + '<b>' + esc(wl(pr.a)) + '</b><small>' + esc(wo(pr.a)) + '</small></button>' +
+    '<div class="oppVs big2">↔️</div>' +
+    (MG.pick != null ? '<button class="oppCard on nk" data-act="oppSay" data-w="' + esc(pr.b[0]) + '">' + img(pr.b[2]) + '<b>' + esc(wl(pr.b)) + '</b><small>' + esc(wo(pr.b)) + '</small></button>' : '<div class="oppCard q2">?</div>') + '</div>' +
+    '<div class="q">' + tt('oppQ') + '</div>';
+  if (MG.pick == null) h += '<div class="opts n' + MG.opts.length + '">' + MG.opts.map(function (w, i) { return '<button class="opt" data-k="' + (i + 1) + '" data-act="oppAns" data-i="' + i + '">' + img(w[2]) + '</button>'; }).join('') + '</div>';
+  else h += '<div class="gExC" style="max-width:760px"><div class="gEn">' + esc(L2 === 'en' ? pr.s[0] : pr.s[1]) + '</div><div class="gEs">' + esc(L2 === 'en' ? pr.s[1] : pr.s[0]) + '</div></div>' +
+    '<div class="row"><button class="btn nk" data-act="oppSent" data-i="' + pr.i + '">💬 🔊</button><button class="big ' + (MG.okLast ? 'ok' : 'bad') + '" data-k="0" data-act="oppNext">' + tt('continue') + '</button></div>';
+  $('#games').innerHTML = h;
+}
+function oppAnswer(i) {
+  var r = MG.rounds[MG.r], pr = oppPair(r), w = MG.opts[i]; if (MG.pick != null) return;
+  MG.pick = i; MG.okLast = w === pr.b;
+  if (MG.okLast) { MG.score++; play('coin', .5); confetti(40); } else play('fail', .35);
+  renderGames(); numberize(); broadcast();
+  var L2 = TL();
+  speak([{ k: 'o-' + pr.a[0], t: L2 === 'en' ? pr.a[0] : pr.a[1], l: L2 }, { pause: 200 }, { k: 'o-' + pr.b[0], t: L2 === 'en' ? pr.b[0] : pr.b[1], l: L2 }, { pause: 400 }, { k: 'os-' + pr.i, t: pr.s[L2 === 'en' ? 0 : 1], l: L2 }]);
+}
+/* --- Memoria --- */
+function renderMem() {
+  var M = MG, all = Object.keys(M.got).length === M.cards.length / 2;
+  var h = '<div class="hud">' + M.players.map(function (id, i) { var p = id ? S.profiles[id] : null; return '<span class="stat' + (i === M.turn && M.players.length > 1 ? ' turnOn' : '') + '">' + (p ? '<span class="av">' + avHtml(p.av) + '</span>' + esc(p.name) : '🧠') + ' · ' + M.pts[id] + '</span>'; }).join('') + '</div>' +
+    '<div class="memGrid n' + M.cards.length + '">' + M.cards.map(function (c, i) {
+      var up = M.open.indexOf(i) >= 0 || M.got[c.id], w = WORDS[c.id];
+      return '<button class="mem' + (up ? ' up' : '') + (M.got[c.id] ? ' got' : '') + '" data-k="' + (i + 1) + '" data-act="memFlip" data-i="' + i + '">' + (up ? (c.kind === 'img' ? img(w.img) : '<b>' + esc(wt(w)) + '</b>') : '<span class="back">?</span>') + '</button>';
+    }).join('') + '</div>';
+  if (all) {
+    var best = Math.max.apply(null, M.players.map(function (id) { return M.pts[id]; })), win = M.players.filter(function (id) { return M.pts[id] === best; });
+    var nb = setBest('mem', M.pts[M.players[0]] || 0);
+    h += '<div class="q">' + (M.players.length > 1 ? (win.length > 1 ? tt('tie') : esc(tx('winner', { name: S.profiles[win[0]].name }))) : '🎉 ' + M.cards.length / 2 + ' ' + tt('pairs')) + (nb ? ' 🏆' : '') + '</div>' +
+      '<div class="row"><button class="big" data-k="0" data-act="mgStart" data-g="mem">' + tt('again2') + '</button><button class="btn nk" data-act="mgMenu">' + tt('back') + '</button></div>';
+  }
+  $('#games').innerHTML = h;
+}
+function memFlip(i) {
+  var M = MG, c = M.cards[i]; if (M.lock || M.got[c.id] || M.open.indexOf(i) >= 0) return;
+  M.open.push(i); play('popsmall', .4); sayWord(WORDS[c.id]);
+  if (M.open.length === 2) {
+    var a = M.cards[M.open[0]], b = M.cards[M.open[1]];
+    if (a.id === b.id) {
+      M.got[a.id] = 1; M.pts[M.players[M.turn]]++; M.open = []; play('coin', .5); confetti(30);
+      if (Object.keys(M.got).length === M.cards.length / 2) { payCoins(M.cards.length / 2 * 2); setTimeout(function () { play('applause', .5); confetti(120); }, 300); }
+    } else {
+      M.lock = true;
+      setTimeout(function () { M.open = []; M.lock = false; M.turn = (M.turn + 1) % M.players.length; if (MG === M) { renderGames(); numberize(); broadcast(); var pp = S.profiles[M.players[M.turn]]; if (M.players.length > 1 && pp) toast(esc(tx('yourTurn', { name: pp.name })), 1400); } }, 1300);
+    }
+  }
+  renderGames(); numberize(); broadcast();
+}
+/* --- Burbujas --- */
+var BUB_COL = ['#ff7ac6', '#3fa7ff', '#2fd27a', '#ffb020', '#b06ae0', '#ff5b6b'];
+function bubPool() { var p = lead(), known = p ? Object.keys(p.words).filter(function (id) { return WORDS[id]; }) : []; return known.length >= 6 ? known : UNITS[0].words.concat(UNITS[1].words).map(function (w) { return w.id; }); }
+function bubNextTarget() { var pool = bubPool(); MG.target = pick(pool); var e = $('#bubWord'); if (e) e.textContent = lvl() === 0 ? '🔊' : wt(WORDS[MG.target]); sayWord(WORDS[MG.target]); MG.needTarget = 2; }
+function renderBub() {
+  if (MG.over) {
+    var nb = setBest('bub', MG.score); payCoins(Math.ceil(MG.score / 2));
+    $('#games').innerHTML = img('Bubbles', 'pic') + '<h1 class="title">' + tt('gBub') + '</h1><div class="resRow"><div class="resBox"><b>' + MG.score + '</b>' + tt('score') + '</div><div class="resBox"><b>+' + Math.ceil(MG.score / 2) + '</b>🪙</div>' + (nb ? '<div class="resBox"><b>🏆</b>' + tt('record') + '!</div>' : '') + '</div>' +
+      '<div class="row"><button class="big" data-k="0" data-act="mgStart" data-g="bub">' + tt('again2') + '</button><button class="btn nk" data-act="mgMenu">' + tt('back') + '</button></div>';
+    return;
+  }
+  $('#games').innerHTML = '<div class="hud"><span class="stat">⏱️ <span id="bubTime">' + MG.left + '</span></span><span class="stat">⭐ <span id="bubScore">' + MG.score + '</span></span><button class="btn nk" data-act="bubSay">🔊 <span id="bubWord">' + (lvl() === 0 ? '🔊' : esc(wt(WORDS[MG.target] || ALL[0]))) + '</span></button></div><div id="bubField"></div>';
+  MG.bubbles = [];
+}
+function bubTick() {
+  if (!MG || MG.g !== 'bub' || MG.over) return;
+  var f = $('#bubField'); if (!f) return;
+  var pool = bubPool(), id = MG.needTarget-- > 0 || Math.random() < .35 ? MG.target : pick(pool);
+  var b = document.createElement('button'); b.className = 'bub'; b.dataset.act = 'bubPop'; b.dataset.id = id;
+  var n = ++MG.seq; b.dataset.k = String((n % 9) + 1);
+  b.style.left = (5 + Math.random() * 78) + '%'; b.style.setProperty('--c', pick(BUB_COL));
+  var dur = Math.max(5, 9 - (60 - MG.left) / 15); b.style.animationDuration = dur + 's';
+  b.innerHTML = img(WORDS[id].img) + '<span class="kb">' + b.dataset.k + '</span>';
+  // no repetir número con una burbuja visible
+  $$('.bub', f).forEach(function (o) { if (o.dataset.k === b.dataset.k) o.remove(); });
+  f.appendChild(b); setTimeout(function () { if (b.parentNode) b.remove(); }, dur * 1000);
+}
+function bubPop(el) {
+  if (!MG || MG.over) return;
+  var ok = el.dataset.id === MG.target;
+  var r = el.getBoundingClientRect(); el.classList.add('pop'); setTimeout(function () { el.remove(); }, 250);
+  if (ok) { MG.score += 2; play('pop', .6); confetti(25, r.left + r.width / 2, r.top + r.height / 2); bubNextTarget(); }
+  else { MG.score = Math.max(0, MG.score - 1); play('fail', .3); sayWord(WORDS[el.dataset.id]); }
+  var e = $('#bubScore'); if (e) e.textContent = MG.score;
+}
+function bubEnd() { MG.over = true; stopGame(); renderGames(); numberize(); play('applause', .5); confetti(100); }
+
 /* ================= CLICS ================= */
 document.addEventListener('click', function (e) {
   var el = e.target.closest('[data-act]'); if (!el) return;
@@ -1275,6 +1486,32 @@ document.addEventListener('click', function (e) {
     case 'bLetter': speak([letterSeg(el.dataset.c, el.dataset.l)]); el.classList.add('playing'); setTimeout(function () { el.classList.remove('playing'); }, 500); break;
     case 'bSpell': boardSpell(el.dataset.l); break;
     case 'bMic': boardMic(); break;
+    case 'grammar': openGrammar(); break;
+    case 'gOpen': gTopic = +el.dataset.i; gQuiz = null; gShow = {}; renderGrammar(); numberize(); $('#grammar').scrollTop = 0; play('whoosh', .35); break;
+    case 'gBack': gTopic = null; gQuiz = null; renderGrammar(); numberize(); break;
+    case 'gExpl': { var tp = GR[gTopic]; if (S.ui === 'en') speak(tp.x.en.map(function (x) { return { t: x, l: 'en' }; })); else speak(tp.x.es.map(function (x, i) { return { k: 'gx-' + tp.id + '-' + i, t: x, l: 'es' }; })); break; }
+    case 'gSayT': { var tp2 = GR[gTopic], r0 = tp2.t[+el.dataset.i]; var segs = r0[0].split(' → ').map(function (x) { return { t: x, l: 'en' }; }); if (segs.length === 1) segs[0].k = 'gt-' + tp2.id + '-' + el.dataset.i; speak(segs.concat([{ pause: 300 }, { t: r0[1].replace(/\(.*?\)/g, '').replace('→', ','), l: 'es' }])); break; }
+    case 'gSay': { var tp3 = GR[gTopic], ex0 = tp3.ex[+el.dataset.i]; speak([{ k: 'g-' + tp3.id + '-' + el.dataset.i, t: el.dataset.l === 'en' ? ex0[0] : ex0[1], l: el.dataset.l, slow: !!el.dataset.slow }]); break; }
+    case 'gTr': { var tp4 = GR[gTopic], key = tp4.id + el.dataset.i; if (!gShow[key]) { gShow[key] = 1; renderGrammar(); numberize(); } speak([{ k: 'g-' + tp4.id + '-' + el.dataset.i, t: tp4.ex[+el.dataset.i][1], l: 'es' }]); break; }
+    case 'gMic': { var tp5 = GR[gTopic], ix = +el.dataset.i, box = $('#gRes' + ix); box.innerHTML = '<div class="sub">' + tt('listening') + '</div>'; stopSpeak();
+      listen('en').then(function (alts) { var r = scoreSpeech(alts, tp5.ex[ix][0], 'en'); box.innerHTML = '<span class="stars" style="font-size:30px">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < r.stars ? '' : 'off') + '">⭐</i>'; }).join('') + '</span>' + (r.heard ? ' <span class="heardBox">👂 ' + esc(r.heard) + '</span>' : ''); if (r.stars >= 2) { play('sparkle', .5); confetti(20); var pp = lead(); if (pp && r.stars === 3) { pp.pron = (pp.pron || 0) + 1; save(); } } else { play('fail', .3); speak([{ k: 'g-' + tp5.id + '-' + ix, t: tp5.ex[ix][0], l: 'en', slow: true }]); } })
+        .catch(function () { box.innerHTML = ''; toast('🎤 ' + esc(tx('noMic'))); }); break; }
+    case 'gPractice': gQuiz = { i: 0, bad: 0, done: false }; renderGrammar(); numberize(); $('#grammar').scrollTop = 0; play('start', .4); break;
+    case 'gAns': gAnswer(+el.dataset.i); break;
+    case 'gSayQ': { var tq = GR[gTopic]; speak([{ k: 'gq-' + tq.id + '-' + gQuiz.i, t: tq.q[gQuiz.i].s, l: 'en' }]); break; }
+    case 'gQNext': gQuiz.i++; gQuiz.done = false; renderGrammar(); numberize(); play('whoosh', .3); break;
+    case 'gNextTopic': gTopic = Math.min(GR.length - 1, gTopic + 1); gQuiz = null; gShow = {}; renderGrammar(); numberize(); $('#grammar').scrollTop = 0; break;
+    case 'games': openGames(); break;
+    case 'mgMenu': stopGame(); MG = null; renderGames(); numberize(); break;
+    case 'mgStart': mgStart(el.dataset.g); break;
+    case 'oppAns': oppAnswer(+el.dataset.i); break;
+    case 'oppNext': MG.r++; MG.pick = null; renderGames(); numberize(); play('whoosh', .3); oppAsk(); break;
+    case 'oppList': MG.list = !MG.list; renderGames(); numberize(); break;
+    case 'oppSay': { var ow = el.dataset.w, op = null; OPP.forEach(function (o) { [o[0], o[1]].forEach(function (w) { if (w[0] === ow) op = w; }); }); if (op) speak([{ k: 'o-' + op[0], t: TL() === 'en' ? op[0] : op[1], l: TL() }, { pause: 250 }, { k: 'o-' + op[0], t: TL() === 'en' ? op[1] : op[0], l: NL() }]); break; }
+    case 'oppSent': { var os = OPP[+el.dataset.i][2]; speak([{ k: 'os-' + el.dataset.i, t: os[TL() === 'en' ? 0 : 1], l: TL() }, { pause: 300 }, { k: 'os-' + el.dataset.i, t: os[TL() === 'en' ? 1 : 0], l: NL() }]); break; }
+    case 'memFlip': memFlip(+el.dataset.i); break;
+    case 'bubPop': bubPop(el); break;
+    case 'bubSay': if (MG && MG.target) sayWord(WORDS[MG.target]); break;
     case 'toMapOrStart': if (roster().length) openMap(); else { renderStart(); show('start'); } break;
   }
 });
