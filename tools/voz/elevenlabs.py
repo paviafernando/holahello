@@ -64,25 +64,39 @@ def tts(voice, text, kind, lang, model):
 
 lines = json.load(open('tools/voz/lines.json', encoding='utf-8'))
 if LIMIT: lines = lines[:LIMIT]
-index = json.load(open('voz/index.json')) if os.path.exists('voz/index.json') else {}
 total = 0
-for lang in ['en', 'es']:
-    mp = {}
-    used = set()
-    for gender in ['female', 'male']:
+def write_index():
+    """index.json y map.json según los archivos que existen de verdad (aunque se corte a mitad)."""
+    idx = {}
+    for lang in ['en', 'es']:
+        mp = {}
+        for ln in lines_all:
+            if ln['lang'] == lang: mp[ln['text'].strip().lower()] = ln['k']
+        os.makedirs('voz/' + lang, exist_ok=True)
+        json.dump(mp, open('voz/%s/map.json' % lang, 'w', encoding='utf-8'), ensure_ascii=False)
+        for g in ['f', 'm']:
+            d = 'voz/%s/%s' % (lang, g)
+            idx.setdefault(lang, {})[g] = sorted(f[:-4] for f in os.listdir(d) if f.endswith('.mp3')) if os.path.isdir(d) else []
+    json.dump(idx, open('voz/index.json', 'w'))
+lines_all = json.load(open('tools/voz/lines.json', encoding='utf-8'))
+chosen = {}
+try:
+    # primero la voz de mujer en los dos idiomas (así, si alcanzan pocos créditos, está todo con una voz), después la de hombre
+    for gender, lang in [('female', 'en'), ('female', 'es'), ('male', 'en'), ('male', 'es')]:
         g = gender[0]
         out = 'voz/%s/%s' % (lang, g); os.makedirs(out, exist_ok=True)
         hp = out + '/hashes.json'; hashes = json.load(open(hp)) if os.path.exists(hp) else {}
-        voice, vname = pick_voice(lang, gender, used); used.add(voice)
-        print(lang, gender, 'voz:', vname, voice)
-        have = []
+        if g not in chosen:
+            avoid = set(chosen.values())
+            chosen[g] = pick_voice(lang, gender, avoid)[0]
+        voice = chosen[g]
+        print(lang, gender, 'voz:', voice)
         for ln in [x for x in lines if x['lang'] == lang]:
             k, text, kind = ln['k'], ln['text'], ln['kind']
-            mp[text.strip().lower()] = k
             if kind == 'explain' and g == 'm': continue  # las explicaciones largas, solo con una voz
             h = hashlib.md5((voice + MODEL + kind + text).encode()).hexdigest()
             dst = '%s/%s.mp3' % (out, k)
-            if hashes.get(k) == h and os.path.exists(dst): have.append(k); continue
+            if hashes.get(k) == h and os.path.exists(dst): continue
             audio = None
             for model in [MODEL, 'eleven_multilingual_v2']:
                 for intento in range(3):
@@ -90,7 +104,9 @@ for lang in ['en', 'es']:
                     except urllib.error.HTTPError as e:
                         msg = e.read()[:300]; print(lang, g, k, 'error', e.code, msg)
                         if e.code == 429: time.sleep(5 + intento * 5); continue
-                        if e.code in (401, 402) or b'quota' in msg: print('Sin créditos o clave inválida: corto acá.'); json.dump(hashes, open(hp, 'w')); raise SystemExit(0)
+                        if e.code in (401, 402) or b'quota' in msg:
+                            print('Sin créditos o clave inválida: corto acá. La próxima corrida sigue desde aquí.')
+                            json.dump(hashes, open(hp, 'w')); raise SystemExit(0)
                         break
                     except Exception as e:
                         print(lang, g, k, 'falló', e); time.sleep(3)
@@ -100,11 +116,10 @@ for lang in ['en', 'es']:
             af = 'silenceremove=start_periods=1:start_threshold=-48dB,areverse,silenceremove=start_periods=1:start_threshold=-48dB,areverse,loudnorm=I=-15:TP=-1.5'
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, '-af', af, '-ar', '44100', '-ac', '1', '-b:a', '64k', dst])
             if os.path.exists(dst):
-                hashes[k] = h; have.append(k); total += len(text)
+                hashes[k] = h; total += len(text)
                 print(lang, g, 'OK', k, text)
-            if len(hashes) % 25 == 0: json.dump(hashes, open(hp, 'w'))
+                if len(hashes) % 25 == 0: json.dump(hashes, open(hp, 'w'))
         json.dump(hashes, open(hp, 'w'))
-        index.setdefault(lang, {})[g] = sorted(have)
-    json.dump(mp, open('voz/%s/map.json' % lang, 'w', encoding='utf-8'), ensure_ascii=False)
-json.dump(index, open('voz/index.json', 'w'))
-print('listo, caracteres usados en esta corrida:', total)
+finally:
+    write_index()
+    print('listo, caracteres usados en esta corrida:', total)
