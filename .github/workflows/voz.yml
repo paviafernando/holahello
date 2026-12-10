@@ -1,0 +1,42 @@
+name: Voces (ElevenLabs)
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Grabar solo las primeras N líneas (0 = todas)'
+        default: '0'
+  push:
+    branches: [main]
+    paths: ['js/data.js', 'js/examples.js', 'js/i18n.js', 'tools/voz/**', '.github/workflows/voz.yml']
+permissions:
+  contents: write
+concurrency: { group: voz, cancel-in-progress: false }
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Lista de frases
+        run: node tools/voz/build-lines.js
+      - name: Grabar con ElevenLabs
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE_EN_F: ${{ vars.VOICE_EN_F }}
+          VOICE_EN_M: ${{ vars.VOICE_EN_M }}
+          VOICE_ES_F: ${{ vars.VOICE_ES_F }}
+          VOICE_ES_M: ${{ vars.VOICE_ES_M }}
+          MODEL: ${{ vars.MODEL }}
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: python3 tools/voz/elevenlabs.py || echo "falló el script" >> voz/_log.txt
+      - name: Guardar
+        if: always()
+        run: |
+          git config user.name "holahello-bot"; git config user.email "actions@users.noreply.github.com"
+          mkdir -p voz && git add -A voz tools/voz/lines.json || true
+          git commit -m "Voces: grabaciones nuevas (automático)" || echo "nada nuevo"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done

@@ -19,3 +19,12 @@ Sitio estático, sin build (Vercel → Framework Preset: Other).
 - Sonidos: SFX Kit de Wyzowl vía `@fastmotion/sfx` (CC0). Música del menú: la original del Piano mágico.
 - Tipografías: Fredoka (OFL) y Luckiest Guy (Apache 2.0).
 - Voz y reconocimiento del habla: los del navegador (elige automáticamente las voces más naturales).
+
+## Botonera 🎛️
+Todas las palabras de cada unidad como botones grandes: al tocar uno suena en inglés, en español o en los dos (se elige arriba). La tarjeta muestra el dibujo, la palabra en los dos idiomas, cómo suena, cómo se escribe (cada letra suena al tocarla y el botón 🔤 la deletrea), el tip de pronunciación, una frase de ejemplo (`js/examples.js`) y un 🎤 para practicar. Abajo están las frases de la unidad.
+
+## Voces grabadas (ElevenLabs)
+`.github/workflows/voz.yml` arma la lista (`tools/voz/build-lines.js`) y graba con `tools/voz/elevenlabs.py` palabras, ejemplos, frases, letras y consignas, con **una voz de mujer y una de hombre por idioma**, con entusiasmo. Los audios quedan en `voz/<idioma>/<f|m>/` y el juego los usa solos (si falta alguno, usa la voz del navegador). En Ajustes → Quién habla: 👩 Ella, 👨 Él o 👩👨 Los dos.
+- Necesita el secret **`ELEVENLABS_API_KEY`** en este repo (Settings → Secrets and variables → Actions).
+- Opcional: variables `VOICE_EN_F`, `VOICE_EN_M`, `VOICE_ES_F`, `VOICE_ES_M` (voice_id) para elegir las voces a mano; si no, elige solas voces alegres y cálidas.
+- Solo graba lo nuevo o cambiado. Cada voz son ~10.000 caracteres (~20.000 en total la primera vez).

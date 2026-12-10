@@ -319,3 +319,32 @@ body.pad #bg i:nth-child(3) { display: none; }
   .ex { padding-bottom: 100px; }
   .pic { width: 100px; height: 100px; }
 }
+
+/* Botonera */
+#board { gap: 12px; }
+.bUnits { display: flex; gap: 8px; overflow-x: auto; width: min(1100px, 98vw); padding: 4px 4px 8px; -webkit-overflow-scrolling: touch; }
+.bUnits .btn { flex: none; white-space: nowrap; font-size: 16px; padding: .4em .8em; }
+.bWrap { width: min(1300px, 97vw); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.bRight { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.bCard { position: -webkit-sticky; position: sticky; top: 0; z-index: 5; width: 100%; background: var(--cardS); border: 3px solid var(--uc); border-radius: 30px; padding: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 18px 40px var(--shadow); max-height: 62vh; overflow-y: auto; }
+.bTop { display: flex; align-items: center; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.bWords { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bCard .pic { width: clamp(90px, 18vmin, 170px); height: clamp(90px, 18vmin, 170px); }
+.pic.bump { animation: bump .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes bump { 40% { transform: scale(1.18) rotate(-6deg); } }
+.bCard .slot { width: clamp(40px, 7vmin, 60px); height: clamp(50px, 9vmin, 72px); font-size: clamp(26px, 5vmin, 44px); }
+.slot.playing { background: var(--accent); color: var(--accentInk); transform: translateY(-6px); transition: .15s; }
+.bEx { background: rgba(255,255,255,.1); border-radius: 20px; padding: 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(110px, 17vmin, 170px), 1fr)); gap: 12px; width: 100%; }
+@media (min-width: 900px) { .bWrap { flex-direction: row; align-items: flex-start; } .bCard { width: 44%; flex: none; max-height: calc(100vh - 90px); } .bRight { flex: 1; } }
+.pads.wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.pad { position: relative; background: var(--uc); color: #fff; border-radius: 26px; padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  box-shadow: 0 7px 0 rgba(0,0,0,.28), inset 0 -6px 0 rgba(0,0,0,.12), inset 0 4px 0 rgba(255,255,255,.25); font-size: clamp(17px, 2.8vmin, 24px); text-shadow: 0 2px 0 rgba(0,0,0,.25); transition: transform .1s; }
+.pad img { width: clamp(60px, 11vmin, 100px); height: clamp(60px, 11vmin, 100px); filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
+.pad small { font-size: .72em; opacity: .85; font-weight: 600; }
+.pad:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,.28); }
+.pad.on { outline: 5px solid #fff; outline-offset: 2px; }
+.pad.ph { min-height: 80px; justify-content: center; padding: 14px; text-align: center; }
+.bH3 { margin: 6px 0 0; font-size: clamp(20px, 3.4vmin, 28px); }
+@media (max-width: 700px) { .bCard { max-height: 46vh; padding: 10px; gap: 6px; } .bCard .pic { width: 80px; height: 80px; } .bCard .wordBig { font-size: 42px; } .bCard .sbtn { width: 60px; height: 60px; border-radius: 18px; } .bCard .sbtn.oth { width: auto; } .pads { grid-template-columns: repeat(3, 1fr); gap: 8px; } .pad { border-radius: 20px; } .pads.wide { grid-template-columns: 1fr; } }

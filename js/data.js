@@ -16,7 +16,7 @@
         W('night', 'good night', 'buenas noches', 'Night with stars', 'gud náit'),
       ],
       phrases: [
-        { en: 'Hello, my name is {name}.', es: 'Hola, me llamo {name}.' },
+        { en: 'Hello, nice to meet you!', es: '¡Hola, mucho gusto!' },
         { en: 'Thank you very much.', es: 'Muchas gracias.' },
         { en: 'Good night, Mom.', es: 'Buenas noches, mamá.' },
       ] },
